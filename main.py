@@ -86,47 +86,65 @@ class TradingDashboardApp:
         tk.Label(self.control_frame, text="Zakres czasowy (Period):", bg="white").pack(anchor=tk.W, padx=10)
         self.period_combo = ttk.Combobox(self.control_frame, values=["1d", "5d", "1mo", "3mo", "6mo", "1y", "2y", "5y"],
                                          state="readonly")
-        self.period_combo.current(5)  # Domyślnie 1y
+        self.period_combo.current(5)
         self.period_combo.pack(fill=tk.X, padx=10, pady=(0, 15))
 
         # 3. Wybór interwału świecy
         tk.Label(self.control_frame, text="Interwał świecy (Interval):", bg="white").pack(anchor=tk.W, padx=10)
         self.interval_combo = ttk.Combobox(self.control_frame, values=["1m", "1h", "4h", "1d", "1wk", "1mo"],
                                            state="readonly")
-        self.interval_combo.current(3)  # Domyślnie 1d
+        self.interval_combo.current(3)
         self.interval_combo.pack(fill=tk.X, padx=10, pady=(0, 15))
 
-        # 4. Opcje analityczne (Checkboxy + Parametry)
+        # 4. Opcje analityczne
         tk.Label(self.control_frame, text="Wskaźniki Techniczne:", bg="white").pack(anchor=tk.W, padx=10, pady=(10, 0))
 
-        # --- Konfiguracja SMA ---
-        sma_frame = tk.Frame(self.control_frame, bg="white")
-        sma_frame.pack(fill=tk.X, padx=10, pady=5)
+        # --- DODANE: Konfiguracja SMA 1 (Szybka) ---
+        sma1_frame = tk.Frame(self.control_frame, bg="white")
+        sma1_frame.pack(fill=tk.X, padx=10, pady=2)
+        self.var_sma1 = tk.BooleanVar(value=True)
+        tk.Checkbutton(sma1_frame, text="SMA 1", variable=self.var_sma1, bg="white", width=8, anchor="w").pack(
+            side=tk.LEFT)
+        tk.Label(sma1_frame, text="Okres:", bg="white").pack(side=tk.LEFT, padx=(5, 2))
+        self.sma1_length_spin = tk.Spinbox(sma1_frame, from_=2, to_=500, width=5)
+        self.sma1_length_spin.delete(0, "end")
+        self.sma1_length_spin.insert(0, "50")
+        self.sma1_length_spin.pack(side=tk.LEFT)
 
-        self.var_sma = tk.BooleanVar(value=True)
-        tk.Checkbutton(sma_frame, text="Pokaż SMA", variable=self.var_sma, bg="white").pack(side=tk.LEFT)
-        tk.Label(sma_frame, text="Okres:", bg="white").pack(side=tk.LEFT, padx=(10, 2))
-
-        # Spinbox do wyboru długości SMA
-        self.sma_length_spin = tk.Spinbox(sma_frame, from_=5, to_=200, width=5)
-        self.sma_length_spin.delete(0, "end")
-        self.sma_length_spin.insert(0, "50")  # Domyślna wartość 50
-        self.sma_length_spin.pack(side=tk.LEFT)
+        # --- DODANE: Konfiguracja SMA 2 (Wolna) ---
+        sma2_frame = tk.Frame(self.control_frame, bg="white")
+        sma2_frame.pack(fill=tk.X, padx=10, pady=2)
+        self.var_sma2 = tk.BooleanVar(value=True)
+        tk.Checkbutton(sma2_frame, text="SMA 2", variable=self.var_sma2, bg="white", width=8, anchor="w").pack(
+            side=tk.LEFT)
+        tk.Label(sma2_frame, text="Okres:", bg="white").pack(side=tk.LEFT, padx=(5, 2))
+        self.sma2_length_spin = tk.Spinbox(sma2_frame, from_=2, to_=500, width=5)
+        self.sma2_length_spin.delete(0, "end")
+        self.sma2_length_spin.insert(0, "200")
+        self.sma2_length_spin.pack(side=tk.LEFT)
 
         # --- Konfiguracja RSI ---
         rsi_frame = tk.Frame(self.control_frame, bg="white")
-        rsi_frame.pack(fill=tk.X, padx=10, pady=5)
-
+        rsi_frame.pack(fill=tk.X, padx=10, pady=2)
         self.var_rsi = tk.BooleanVar(value=True)
-        tk.Checkbutton(rsi_frame, text="Pokaż RSI", variable=self.var_rsi, bg="white").pack(side=tk.LEFT)
-        tk.Label(rsi_frame, text="Okres:", bg="white").pack(side=tk.LEFT,
-                                                            padx=(18, 2))  # Większy padding dla wyrównania
-
-        # Spinbox do wyboru długości RSI
+        tk.Checkbutton(rsi_frame, text="RSI", variable=self.var_rsi, bg="white", width=8, anchor="w").pack(side=tk.LEFT)
+        tk.Label(rsi_frame, text="Okres:", bg="white").pack(side=tk.LEFT, padx=(5, 2))
         self.rsi_length_spin = tk.Spinbox(rsi_frame, from_=2, to_=100, width=5)
         self.rsi_length_spin.delete(0, "end")
-        self.rsi_length_spin.insert(0, "14")  # Domyślna wartość 14
+        self.rsi_length_spin.insert(0, "14")
         self.rsi_length_spin.pack(side=tk.LEFT)
+
+        # --- Konfiguracja Sygnałów z opcją Cooldownu ---
+        signals_frame = tk.Frame(self.control_frame, bg="white")
+        signals_frame.pack(fill=tk.X, padx=10, pady=(10, 5))
+        self.var_signals = tk.BooleanVar(value=False)
+        tk.Checkbutton(signals_frame, text="Sygnały (RSI)", variable=self.var_signals, bg="white",
+                       font=("Arial", 10, "bold")).pack(side=tk.LEFT)
+        tk.Label(signals_frame, text="Odstęp:", bg="white").pack(side=tk.LEFT, padx=(5, 2))
+        self.cooldown_spin = tk.Spinbox(signals_frame, from_=1, to_=50, width=3)
+        self.cooldown_spin.delete(0, "end")
+        self.cooldown_spin.insert(0, "3")
+        self.cooldown_spin.pack(side=tk.LEFT)
 
         # 5. Przycisk Uruchomienia
         self.run_btn = tk.Button(self.control_frame, text="Pobierz Dane i Analizuj", bg="#0052cc", fg="white",
@@ -155,10 +173,11 @@ class TradingDashboardApp:
 
         # --- POBRANIE I WALIDACJA PARAMETRÓW WSKAŹNIKÓW ---
         try:
-            self.current_sma_length = int(self.sma_length_spin.get())
+            self.current_sma1_length = int(self.sma1_length_spin.get())
+            self.current_sma2_length = int(self.sma2_length_spin.get())
             self.current_rsi_length = int(self.rsi_length_spin.get())
 
-            if self.current_sma_length <= 0 or self.current_rsi_length <= 0:
+            if self.current_sma1_length <= 0 or self.current_sma2_length <= 0 or self.current_rsi_length <= 0:
                 raise ValueError("Wartości muszą być dodatnie.")
         except ValueError:
             messagebox.showerror("Błąd parametrów",
@@ -199,9 +218,12 @@ class TradingDashboardApp:
         if isinstance(df.columns, pd.MultiIndex):
             df = df.xs(ticker, axis=1, level=1, drop_level=True)
 
-        # 2. Przetwarzanie i obliczenia (TRANSFORM) - używamy dynamicznych długości
-        if self.var_sma.get():
-            df['SMA'] = self.analyzer.calculate_sma(df, self.current_sma_length)
+        # 2. Przetwarzanie i obliczenia (TRANSFORM)
+        if self.var_sma1.get():
+            df['SMA_1'] = self.analyzer.calculate_sma(df, self.current_sma1_length)
+
+        if self.var_sma2.get():
+            df['SMA_2'] = self.analyzer.calculate_sma(df, self.current_sma2_length)
 
         if self.var_rsi.get():
             df['RSI'] = self.analyzer.calculate_rsi(df, self.current_rsi_length)
@@ -213,7 +235,7 @@ class TradingDashboardApp:
         self.update_plots(ticker)
 
     def update_plots(self, ticker):
-        """Czyści i na nowo rysuje wykresy na podstawie current_df (Wykres Świecowy)."""
+        """Czyści i na nowo rysuje wykresy na podstawie current_df (Wykres Świecowy + Sygnały)."""
         self.ax1.clear()
         self.ax2.clear()
 
@@ -223,39 +245,74 @@ class TradingDashboardApp:
         up = df[df['Close'] >= df['Open']]
         down = df[df['Close'] < df['Open']]
 
-        # --- POPRAWKA: Dynamiczne dopasowanie szerokości świecy ---
-        # W matplotlib 1 jednostka na osi X to 1 dzień.
-        # Musimy przeliczyć szerokość proporcjonalnie do ułamków dnia.
         if self.current_interval == "1mo":
-            width = 15.0  # Miesiąc
+            width = 15.0
         elif self.current_interval == "1wk":
-            width = 3.5  # Tydzień
+            width = 3.5
         elif self.current_interval == "1d":
-            width = 0.6  # Dzień (domyślna)
+            width = 0.6
         elif self.current_interval == "4h":
-            width = 0.12  # 4 godziny (około 4/24 * 0.7)
+            width = 0.12
         elif self.current_interval == "1h":
-            width = 0.03  # 1 godzina (około 1/24 * 0.7)
+            width = 0.03
         elif self.current_interval == "1m":
-            width = 0.0005  # 1 minuta (około 1/1440 * 0.7)
+            width = 0.0005
         else:
             width = 0.6
 
-        # Rysowanie cieni (knotów) - linie od Low do High
         self.ax1.vlines(up.index, up['Low'], up['High'], color='green', linewidth=1.2)
         self.ax1.vlines(down.index, down['Low'], down['High'], color='red', linewidth=1.2)
-
-        # Rysowanie korpusów z odpowiednio dopasowaną szerokością
         self.ax1.bar(up.index, up['Close'] - up['Open'], width, bottom=up['Open'], color='green', edgecolor='green')
         self.ax1.bar(down.index, down['Open'] - down['Close'], width, bottom=down['Close'], color='red',
                      edgecolor='red')
 
+        # --- DODANE: Rysowanie SMA 1 ---
+        if self.var_sma1.get() and 'SMA_1' in df.columns:
+            sma1_label = f'SMA {self.current_sma1_length}'
+            self.ax1.plot(df.index, df['SMA_1'], label=sma1_label, color='blue', linewidth=1.5, alpha=0.8)
 
-        # Rysowanie SMA (z dynamiczną legendą)
-        if self.var_sma.get() and 'SMA' in df.columns:
-            # Tworzymy dynamiczny podpis legendy z użyciem zapamiętanej długości
-            sma_label = f'SMA {self.current_sma_length}'
-            self.ax1.plot(df.index, df['SMA'], label=sma_label, color='blue', linewidth=1.5, alpha=0.8)
+        # --- DODANE: Rysowanie SMA 2 ---
+        if self.var_sma2.get() and 'SMA_2' in df.columns:
+            sma2_label = f'SMA {self.current_sma2_length}'
+            self.ax1.plot(df.index, df['SMA_2'], label=sma2_label, color='darkorange', linewidth=1.5, alpha=0.8)
+
+        # --- Detektor Sygnałów Algorytmicznych (RSI) ---
+        if hasattr(self, 'var_signals') and self.var_signals.get() and 'RSI' in df.columns:
+            try:
+                min_distance = int(self.cooldown_spin.get())
+            except ValueError:
+                min_distance = 3
+
+            raw_buy = (df['RSI'] < 30) & (df['RSI'].shift(1) >= 30)
+            raw_sell = (df['RSI'] > 70) & (df['RSI'].shift(1) <= 70)
+
+            valid_buys = []
+            valid_sells = []
+            last_signal_idx = -min_distance - 1
+
+            for i in range(len(df)):
+                is_buy = raw_buy.iloc[i]
+                is_sell = raw_sell.iloc[i]
+
+                if is_buy or is_sell:
+                    if i - last_signal_idx >= min_distance:
+                        if is_buy:
+                            valid_buys.append(df.index[i])
+                        else:
+                            valid_sells.append(df.index[i])
+                        last_signal_idx = i
+
+            buy_points = df.loc[valid_buys]
+            sell_points = df.loc[valid_sells]
+            offset = df['Close'].mean() * 0.01
+
+            if not buy_points.empty:
+                self.ax1.scatter(buy_points.index, buy_points['Low'] - offset, marker='^', color='lime', s=120,
+                                 label='KUP', zorder=5, edgecolors='black')
+
+            if not sell_points.empty:
+                self.ax1.scatter(sell_points.index, sell_points['High'] + offset, marker='v', color='red', s=120,
+                                 label='SPRZEDAJ', zorder=5, edgecolors='black')
 
         self.ax1.set_title(f"Analiza Rynku (Świece Japońskie): {ticker}", fontsize=14, fontweight='bold')
         self.ax1.set_ylabel("Cena", fontsize=11)
@@ -264,7 +321,6 @@ class TradingDashboardApp:
 
         # --- WYKRES DOLNY: RSI ---
         if self.var_rsi.get() and 'RSI' in df.columns:
-            # Dynamiczny podpis legendy dla RSI
             rsi_label = f'RSI {self.current_rsi_length}'
             self.ax2.plot(df.index, df['RSI'], color='purple', label=rsi_label, linewidth=1.5)
             self.ax2.axhline(70, color='red', linestyle='--', alpha=0.5)
