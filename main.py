@@ -84,9 +84,11 @@ class TradingDashboardApp:
 
         # 2. Wybór zakresu czasowego
         tk.Label(self.control_frame, text="Zakres czasowy (Period):", bg="white").pack(anchor=tk.W, padx=10)
-        self.period_combo = ttk.Combobox(self.control_frame, values=["1d", "5d", "1mo", "3mo", "6mo", "1y", "2y", "5y"],
+        # DODANO "max" do dostępnych opcji
+        self.period_combo = ttk.Combobox(self.control_frame,
+                                         values=["1d", "5d", "1mo", "3mo", "6mo", "1y", "2y", "5y", "max"],
                                          state="readonly")
-        self.period_combo.current(5)
+        self.period_combo.current(5)  # Domyślnie 1y (indeks 5)
         self.period_combo.pack(fill=tk.X, padx=10, pady=(0, 15))
 
         # 3. Wybór interwału świecy
@@ -188,26 +190,30 @@ class TradingDashboardApp:
         duration_map = {
             "1m": 1, "1h": 60, "4h": 240, "1d": 1440, "5d": 5 * 1440,
             "1wk": 7 * 1440, "1mo": 30 * 1440, "3mo": 90 * 1440,
-            "6mo": 180 * 1440, "1y": 365 * 1440, "2y": 730 * 1440, "5y": 1825 * 1440
+            "6mo": 180 * 1440, "1y": 365 * 1440, "2y": 730 * 1440, "5y": 1825 * 1440,
+            "max": float('inf')  # DODANE: 'max' traktowane jako nieskończoność dla celów walidacji logicznej
         }
 
+        # Walidacja logiczna (np. 1d zakres czasowy nie może mieć interwału 1wk)
         if duration_map.get(period, 0) <= duration_map.get(interval, 0):
             messagebox.showwarning("Nielogiczne parametry",
                                    "Błąd logiki: Wybrany zakres czasowy jest mniejszy lub równy niż interwał pojedynczej świecy.")
             return
 
+        # Walidacja ograniczeń sprzętowych i API
         if interval == "1m" and period not in ["1d", "5d"]:
             messagebox.showwarning("Ograniczenie API",
                                    "Dla interwału 1-minutowego maksymalny zakres czasowy to 5 dni (5d).")
             return
 
-        if interval in ["1h", "4h"] and period in ["5y"]:
+        if interval in ["1h", "4h"] and period in ["5y", "max"]:
             messagebox.showwarning("Ograniczenie API",
                                    "Dla interwałów godzinowych (1h, 4h) maksymalny zakres czasowy wynosi 2 lata.")
             return
 
         # --- KONIEC WALIDACJI ---
 
+        # 1. Pobranie danych (EXTRACT)
         df = self.analyzer.fetch_data(ticker, period=period, interval=interval)
 
         if df is None or df.empty:
